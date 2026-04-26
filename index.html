@@ -1,0 +1,336 @@
+<!DOCTYPE html><html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Happy Birthday Tirta Sayangkuuu</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+      overflow: hidden;
+    }.page {
+  display: none;
+  height: 100vh;
+  width: 100%;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  text-align: center;
+  animation: fade 0.8s ease;
+  position: relative;
+}
+
+.active { display: flex; }
+
+@keyframes fade {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+h1 { font-size: 2.5em; color: white; }
+p { color: white; }
+
+button {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 20px;
+  background: white;
+  cursor: pointer;
+  margin: 8px;
+  transition: 0.3s;
+}
+
+button:hover { transform: scale(1.1); }
+
+/* MEMORY CARD */
+.board {
+  display: grid;
+  gap: 10px;
+  justify-content: center;
+}
+
+.card {
+  width: 70px;
+  height: 70px;
+  perspective: 600px;
+}
+
+.inner {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.5s;
+}
+
+.flip { transform: rotateY(180deg); }
+
+.front, .back {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  backface-visibility: hidden;
+}
+
+.front { background: white; }
+.back {
+  background: #ff6b81;
+  transform: rotateY(180deg);
+  color: white;
+  font-size: 24px;
+}
+
+/* HEART */
+.heart {
+  position: absolute;
+  color: #fff;
+  animation: floatUp 4s linear infinite;
+}
+
+@keyframes floatUp {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-100vh); }
+}
+
+/* WIN TEXT */
+.winText {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  font-size: 2em;
+  color: white;
+  animation: pop 1s ease forwards;
+  text-shadow: 0 0 10px rgba(0,0,0,0.3);
+  z-index: 999;
+}
+
+@keyframes pop {
+  0% { transform: translate(-50%, -50%) scale(0); opacity:0; }
+  50% { transform: translate(-50%, -50%) scale(1.2); opacity:1; }
+  100% { transform: translate(-50%, -50%) scale(1); }
+}
+
+/* CONFETTI */
+.confetti {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: white;
+  top: 0;
+  animation: fall 3s linear forwards;
+}
+
+@keyframes fall {
+  to { transform: translateY(100vh) rotate(360deg); opacity:0; }
+}
+
+  </style>
+</head>
+<body><div class="page active" id="page1">
+  <h1>Happy Birthday, Sayangku 🎂</h1>
+  <p>Semoga hari ini, esok, dan seterusnya adalah hari yang baik di hidup kamu❤️. I didn't ask for much, just keep going ur life happily sayanggg. Akusayangkamubangett🤍🤍</p>
+  <button onclick="nextPage(2)">Next</button>
+</div><div class="page" id="page2">
+  <h1>Memory Game 💖</h1>
+  <p id="levelText">Level 1</p>
+  <div id="gameBoard" class="board"></div>
+</div><div class="page" id="page3">
+  <h1>Kamu ciap tidak menjalankan kehidupan di umur 16 dan seterusnya?</h1>
+  <button onclick="nextPage(4)">Ciapp anett>.<</button>
+  <button id="noBtn">Bewum:c</button>
+</div><div class="page" id="page4">
+  <h1 id="question"></h1>
+  <div id="answers"></div>
+</div><div class="page" id="page5">
+  <h1 onclick="cakeClick()">🎂</h1>
+  <p>pencet kuenya</p>
+</div><script>
+function nextPage(p){
+ document.querySelectorAll('.page').forEach(e=>e.classList.remove('active'));
+ document.getElementById('page'+p).classList.add('active');
+ if(p===2) startLevel();
+ if(p===4) loadQuestion();
+}
+
+// MEMORY GAME LEVEL
+let level = 1;
+let first=null,second=null,lock=false,match=0;
+
+function showWinText(){
+  const t=document.createElement('div');
+  t.className='winText';
+  t.innerText='Yeyy, menanggg, titaa hebat dan keyenn'3'';
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(),2000);
+}
+
+function startLevel(){
+  const emojisLvl = [
+    ['💖','💖','🎂','🎂'],
+    ['💖','💖','🎂','🎂','😍','😍'],
+    ['💖','💖','🎂','🎂','😍','😍','🥰','🥰']
+  ];
+
+  const data = emojisLvl[level-1].sort(()=>0.5-Math.random());
+  const board=document.getElementById('gameBoard');
+  board.innerHTML='';
+
+  board.style.gridTemplateColumns = `repeat(${Math.sqrt(data.length)},70px)`;
+  document.getElementById('levelText').innerText='Level '+level;
+
+  match=0; first=null; second=null; lock=false;
+
+  data.forEach(e=>{
+    const card=document.createElement('div');
+    card.className='card';
+
+    const inner=document.createElement('div');
+    inner.className='inner';
+
+    const front=document.createElement('div');
+    front.className='front';
+    front.innerText='?';
+
+    const back=document.createElement('div');
+    back.className='back';
+    back.innerText=e;
+
+    inner.appendChild(front);
+    inner.appendChild(back);
+    card.appendChild(inner);
+
+    card.onclick=()=>{
+      if(lock||inner.classList.contains('flip'))return;
+      inner.classList.add('flip');
+
+      if(!first){ first={inner,e}; }
+      else{
+        second={inner,e}; lock=true;
+
+        if(first.e===second.e){
+          match++;
+          first=null; second=null; lock=false;
+
+          if(match===data.length/2){
+            if(level<3){
+              level++;
+              setTimeout(startLevel,800);
+            }else{
+              showWinText();
+              setTimeout(()=>nextPage(3),2000);
+            }
+          }
+        }else{
+          setTimeout(()=>{
+            first.inner.classList.remove('flip');
+            second.inner.classList.remove('flip');
+            first=null; second=null; lock=false;
+          },800);
+        }
+      }
+    }
+
+    board.appendChild(card);
+  })
+}
+
+// QUIZ
+const quiz=[
+{q:"Kapan tanggal kita jadian",a:[{text:"35 april 1245 SM",correct:false},{text:"30 Januari 2025",correct:true}]},
+{q:"Siyapa adik adik imup yang bikin ini",a:[{text:"Pacarku, Indira",correct:true},{text:"Dito",correct:false}]},
+{q:"Apa gem kesukaan adik",a:[{text:"Roblok asix",correct:true},{text:"emel jelek🙄",correct:false}]},
+{q:"Kamu lebih suka aku cium atau aku peyuk",a:[{text:"Peluk",correct:true},{text:"Cium",correct:true},{text:"Dua duanya",correct:true}]}];
+
+let i=0;
+function loadQuestion(){
+ const q=quiz[i];
+ question.innerText=q.q;
+ answers.innerHTML='';
+ q.a.forEach(ans=>{
+  const b=document.createElement('button');
+  b.innerText=ans.text;
+  b.onclick=()=>{
+    if(!ans.correct) alert('SALAH BBYYY, TETOTTT😡😡😡😡');
+    else{
+      i++;
+      if(i<quiz.length) loadQuestion();
+      else nextPage(5);
+    }
+  }
+  answers.appendChild(b);
+ })
+}
+
+// CONFETTI FUNCTION
+function launchConfetti(){
+  for(let i=0;i<40;i++){
+    const c=document.createElement('div');
+    c.className='confetti';
+    c.style.left=Math.random()*100+'vw';
+    c.style.background=`hsl(${Math.random()*360},100%,70%)`;
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),3000);
+  }
+}
+
+// TYPING TEXT FUNCTION
+function typeMessage(text, callback){
+  let i=0;
+  const container=document.createElement('div');
+  container.style.position='fixed';
+  container.style.top='50%';
+  container.style.left='50%';
+  container.style.transform='translate(-50%,-50%)';
+  container.style.color='white';
+  container.style.fontSize='1.5em';
+  container.style.textAlign='center';
+  container.style.maxWidth='80%';
+  container.style.zIndex='999';
+  document.body.appendChild(container);
+
+  function typing(){
+    if(i<text.length){
+      container.innerHTML += text.charAt(i);
+      i++;
+      setTimeout(typing,40);
+    }else{
+      setTimeout(()=>{
+        container.remove();
+        if(callback) callback();
+      },1500);
+    }
+  }
+  typing();
+}
+
+function cakeClick(){
+ launchConfetti();
+ typeMessage('Happy birthday sayangku, aku sayang kamu, semoga semua yang kamu impikan terkabul secepatnya <3 aku sayang kamu selalu <3');
+},500);
+}
+
+// NO BUTTON LARI
+noBtn.onmouseover=()=>{
+ noBtn.style.position='absolute';
+ noBtn.style.left=Math.random()*300+'px';
+ noBtn.style.top=Math.random()*500+'px';
+}
+
+// HEART
+setInterval(()=>{
+ const h=document.createElement('div');
+ h.className='heart';
+ h.innerText='💖';
+ h.style.left=Math.random()*100+'vw';
+ document.body.appendChild(h);
+ setTimeout(()=>h.remove(),4000);
+},500);
+
+</script></body>
+</html>
